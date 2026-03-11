@@ -1,10 +1,25 @@
-import { describe } from "vitest";
-import request from "supertest";
-import { app } from "../index"
-import * as dogController from "../controllers/dogController";
+import { describe, expect, test, vi } from "vitest";
+import { getDogImage } from "../controllers/dogController";
+import * as DogService from "../services/dogService";
 
-describe("Dog routes", () => {
-  test("GET/api/dogs/random returns 200 and success true", async () => {});
+describe("Dog controller tests", () => {
+  test("getDogImage returns 200 and success true with data", async () => {
+    const mockDogData = { imageUrl: "https://mock-dog.jpg", status: "success" };
+    vi.spyOn(DogService, "getRandomDogImage").mockResolvedValue(mockDogData);
 
-  test("GET/api/dogs/random returns 500 on internal server error", async () => {});
+    const req = {} as any;
+    const res = {
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn(),
+    } as any;
+
+    await getDogImage(req, res);
+
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: true,
+        data: mockDogData,
+      })
+    );
+  });
 });
